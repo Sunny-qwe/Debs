@@ -1,0 +1,35 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parser tests (Chinese UTF-8 + dedupe)
+        run: swiftc -O Debs/APTParser.swift Tests/parser_test.swift -o /tmp/parser_test && /tmp/parser_test
+      - name: Generate project
+        run: brew install xcodegen && xcodegen generate
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project Debs.xcodeproj -scheme Debs -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Debs.app Payload/
+          zip -qry Debs-unsigned_1.0.0.ipa Payload
+          ls -l Debs-unsigned_1.0.0.ipa
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1.0.0 --yes --cleanup-tag || true
+          gh release create v1.0.0 Debs-unsigned_1.0.0.ipa \
+            --title "Debs v1.0.0" \
+            --notes "Clean-room Debs-like app: APT jailbreak repo browser (UTF-8 fixed), .deb download, unpack/edit control/repack, file manager. Unsigned IPA."
