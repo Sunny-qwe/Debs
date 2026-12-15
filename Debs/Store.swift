@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 struct RepoSource: Identifiable, Codable, Hashable {
     var id = UUID()
