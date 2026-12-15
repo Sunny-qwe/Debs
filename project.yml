@@ -2,7 +2,7 @@ name: Debs
 options:
   bundleIdPrefix: com.sunnyqwe
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
 targets:
   Debs:
     type: application
