@@ -12,8 +12,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sunnyqwe.debs
-        MARKETING_VERSION: "1.1.4"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.1.5"
+        CURRENT_PROJECT_VERSION: "7"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
