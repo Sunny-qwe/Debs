@@ -13,7 +13,7 @@ struct EllipsisMenu<Content: View>: View {
             Image(systemName: "ellipsis")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.blue)
-                .frame(width: 26, height: 26)
+                .frame(width: 23, height: 23)
                 .fixedSize()
                 .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
         }
@@ -26,9 +26,9 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 14) {
             ZStack {
-                Circle().fill(Color(.systemGray3)).frame(width: 74, height: 74)
+                Circle().fill(Color(.systemGray3)).frame(width: 60, height: 60)
                 Image(systemName: icon)
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(.white)
             }
             Text("列表为空").font(.title3.bold())
@@ -165,7 +165,7 @@ struct SourceRow: View {
                         .font(.title2).foregroundStyle(.white)
                 }
             }
-            .frame(width: 52, height: 52)
+            .frame(width: 40, height: 40)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 4) {
                 Text(name).font(.headline).lineLimit(1)
@@ -355,7 +355,7 @@ struct PackageListView: View {
                     Image(systemName: "arrow.up.arrow.down")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(.blue)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 23, height: 23)
                         .fixedSize()
                         .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
                 }
@@ -395,7 +395,7 @@ struct PackageIcon: View {
                 } placeholder: { placeholder }
             } else { placeholder }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 40, height: 40)
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
     var placeholder: some View {
@@ -873,9 +873,9 @@ struct FilesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Image(systemName: "gearshape.fill")
-                            .font(.system(size: 24))
+                            .font(.system(size: 21))
                             .foregroundStyle(.blue)
-                            .frame(width: 26, height: 26)
+                            .frame(width: 23, height: 23)
                             .fixedSize()
                     }
                 }
@@ -990,7 +990,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.9").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.10").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
@@ -1114,7 +1114,7 @@ struct AppRow: View {
             } placeholder: {
                 Image(systemName: "app.fill").foregroundStyle(.secondary)
             }
-            .frame(width: 44, height: 44)
+            .frame(width: 40, height: 40)
             .clipShape(RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.headline).lineLimit(1)
@@ -1194,7 +1194,7 @@ struct AppDetailView: View {
                     } placeholder: {
                         Image(systemName: "app.fill").foregroundStyle(.secondary)
                     }
-                    .frame(width: 64, height: 64)
+                    .frame(width: 56, height: 56)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 3) {
                         Text(app.name).font(.title3.bold())
