@@ -376,6 +376,8 @@ struct PackageDetailView: View {
     }
 
     func download() async {
+        downloader.meta = DownloadMeta(name: package.name, bundleID: package.package,
+                                       version: package.version, iconURL: package.icon ?? "")
         message = nil
         do {
             let url = try await APTClient.download(package, base: base, downloader: downloader)
@@ -1144,6 +1146,8 @@ struct AppDetailView: View {
     }
 
     func download() async {
+        downloader.meta = DownloadMeta(name: app.name, bundleID: app.bundleIdentifier,
+                                       version: app.version, iconURL: app.iconURL)
         status = ""
         do {
             let dest = try await AltStoreClient.downloadIPA(app, downloader: downloader)
