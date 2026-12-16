@@ -873,11 +873,10 @@ struct FilesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Image(systemName: "gearshape.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 24))
                             .foregroundStyle(.blue)
                             .frame(width: 26, height: 26)
                             .fixedSize()
-                            .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
