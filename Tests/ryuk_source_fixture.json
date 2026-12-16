@@ -1,0 +1,54 @@
+{
+ "name": "RyukSign Source",
+ "identifier": "com.ryuksign.source",
+ "apps": [
+  {
+   "name": "RyukGram",
+   "bundleIdentifier": "com.burbn.instagram",
+   "developerName": "Ryuk",
+   "subtitle": "Instagram, supercharged with RyukGram · by @axryuk · RyukGram v2.0.0",
+   "localizedDescription": "RyukGram is an enhanced Instagram client for iOS — the full Instagram app with a built-in suite of privacy, logging and customization tweaks. Highlights: follow-request tracking, read receipts, story-viewer insights, deleted-message logs, device-ID masking, media downloading, custom chat themes and a configurable tab bar. Everything runs on-device.",
+   "iconURL": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/30/e5/f2/30e5f206-5a5b-c586-5d94-619f69c53448/Placeholder.mill/400x400bb-75.png",
+   "versions": [
+    {
+     "version": "458.0.0",
+     "date": "2026-12-11T00:00:00Z",
+     "downloadURL": "https://source.ryuksign.com/ipas/c5cc089f54b8d7edb56f.ipa",
+     "size": 407796554
+    }
+   ]
+  },
+  {
+   "name": "RyukGram (Duplicate)",
+   "bundleIdentifier": "com.ryuk.ryukgram",
+   "developerName": "Ryuk",
+   "subtitle": "RyukGram side by side with Instagram · by @axryuk · RyukGram v2.0.0",
+   "localizedDescription": "RyukGram installed side by side with the real Instagram — a separate app with its own name, icon and login, so both stay signed in at once. The no-plugins RyukGram build under a distinct bundle id.",
+   "iconURL": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/30/e5/f2/30e5f206-5a5b-c586-5d94-619f69c53448/Placeholder.mill/400x400bb-75.png",
+   "versions": [
+    {
+     "version": "458.0.0",
+     "date": "2026-12-11T00:00:00Z",
+     "downloadURL": "https://source.ryuksign.com/ipas/1aa13079b072f9b6a80a.ipa",
+     "size": 336559304
+    }
+   ]
+  },
+  {
+   "name": "RyukGram (Duplicate, iOS 15)",
+   "bundleIdentifier": "com.ryuk.ryukgram",
+   "developerName": "Ryuk",
+   "subtitle": "RyukGram side by side with Instagram · iOS 15 backport · by @axryuk · RyukGram v2.0.0",
+   "localizedDescription": "RyukGram installed side by side with the real Instagram — a separate app with its own name, icon and login, so both stay signed in at once. The no-plugins RyukGram build under a distinct bundle id. This build is backported to run on iOS 15.0 and up.",
+   "iconURL": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/30/e5/f2/30e5f206-5a5b-c586-5d94-619f69c53448/Placeholder.mill/400x400bb-75.png",
+   "versions": [
+    {
+     "version": "458.0.0",
+     "date": "2026-12-11T00:00:00Z",
+     "downloadURL": "https://source.ryuksign.com/ipas/8640a240eec228119397.ipa",
+     "size": 335836323
+    }
+   ]
+  }
+ ]
+}
