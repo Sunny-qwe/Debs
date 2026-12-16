@@ -328,8 +328,9 @@ struct PackageIcon: View {
 struct PackageDetailView: View {
     let package: APTPackage
     let base: URL
-    @State private var downloading = false
+    @StateObject private var downloader = FileDownloader()
     @State private var message: String?
+    var downloading: Bool { downloader.isDownloading }
 
     var body: some View {
         List {
@@ -347,6 +348,7 @@ struct PackageDetailView: View {
                     else { Label("下载 .deb", systemImage: "arrow.down.circle.fill") }
                 }
                 .disabled(downloading || package.filename.isEmpty)
+                if downloading { DownloadProgressView(downloader: downloader) }
                 if let message { Text(message).font(.caption).foregroundStyle(.secondary) }
             }
             if !package.descriptionText.isEmpty {
@@ -374,12 +376,13 @@ struct PackageDetailView: View {
     }
 
     func download() async {
-        downloading = true; message = nil
+        message = nil
         do {
-            let url = try await APTClient.download(package, base: base)
+            let url = try await APTClient.download(package, base: base, downloader: downloader)
             message = "已下载到 管理文件/\(url.lastPathComponent)"
+        } catch let e as URLError where e.code == .cancelled {
+            message = "已取消下载"
         } catch { message = error.localizedDescription }
-        downloading = false
     }
 }
 
@@ -900,7 +903,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.1").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.2").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
@@ -1094,8 +1097,9 @@ struct AppListView: View {
 
 struct AppDetailView: View {
     let app: AltApp
-    @State private var downloading = false
+    @StateObject private var downloader = FileDownloader()
     @State private var status = ""
+    var downloading: Bool { downloader.isDownloading }
 
     var body: some View {
         List {
@@ -1129,6 +1133,7 @@ struct AppDetailView: View {
                     }
                 }
                 .disabled(downloading)
+                if downloading { DownloadProgressView(downloader: downloader) }
                 if !status.isEmpty {
                     Text(status).font(.caption).foregroundStyle(.secondary)
                 }
@@ -1139,14 +1144,14 @@ struct AppDetailView: View {
     }
 
     func download() async {
-        downloading = true
         status = ""
         do {
-            let dest = try await AltStoreClient.downloadIPA(app)
+            let dest = try await AltStoreClient.downloadIPA(app, downloader: downloader)
             status = "已下载：管理文件/\(dest.lastPathComponent)"
+        } catch let e as URLError where e.code == .cancelled {
+            status = "已取消下载"
         } catch {
             status = error.localizedDescription
         }
-        downloading = false
     }
 }
