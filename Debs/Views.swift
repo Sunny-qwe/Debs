@@ -67,26 +67,8 @@ struct SourcesView: View {
                             NavigationLink {
                                 PackageListView(source: source)
                             } label: {
-                                HStack(spacing: 14) {
-                                    AsyncImage(url: source.baseURL?.appendingPathComponent("CydiaIcon.png")) { image in
-                                        image.resizable().scaledToFill()
-                                    } placeholder: {
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 12).fill(Color.blue.gradient)
-                                            Image(systemName: "shippingbox.fill")
-                                                .font(.title2).foregroundStyle(.white)
-                                        }
-                                    }
-                                    .frame(width: 52, height: 52)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(source.displayName).font(.headline).lineLimit(1)
-                                        Text(source.url).font(.caption)
-                                            .foregroundStyle(.secondary).lineLimit(1)
-                                    }
-                                    Spacer()
-                                }
-                                .padding(.vertical, 10)
+                                SourceRow(name: source.displayName, url: source.url,
+                                          iconURL: source.baseURL?.appendingPathComponent("CydiaIcon.png"))
                             }
                         }
                         .onDelete { store.remove(at: $0) }
@@ -165,6 +147,33 @@ struct SourcesView: View {
         }
         allPackages = result
         searchingAll = false
+    }
+}
+
+struct SourceRow: View {
+    let name: String
+    let url: String
+    let iconURL: URL?
+    var body: some View {
+        HStack(spacing: 14) {
+            AsyncImage(url: iconURL) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12).fill(Color.blue.gradient)
+                    Image(systemName: "shippingbox.fill")
+                        .font(.title2).foregroundStyle(.white)
+                }
+            }
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(name).font(.headline).lineLimit(1)
+                Text(url).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 10)
     }
 }
 
@@ -1016,26 +1025,7 @@ struct AppSourcesView: View {
                             NavigationLink {
                                 AppListView(source: source)
                             } label: {
-                                HStack(spacing: 14) {
-                                    AsyncImage(url: source.baseURL?.appendingPathComponent("CydiaIcon.png")) { image in
-                                        image.resizable().scaledToFill()
-                                    } placeholder: {
-                                        ZStack {
-                                            RoundedRectangle(cornerRadius: 12).fill(Color.blue.gradient)
-                                            Image(systemName: "shippingbox.fill")
-                                                .font(.title2).foregroundStyle(.white)
-                                        }
-                                    }
-                                    .frame(width: 52, height: 52)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(source.displayName).font(.headline).lineLimit(1)
-                                        Text(source.url).font(.caption)
-                                            .foregroundStyle(.secondary).lineLimit(1)
-                                    }
-                                    Spacer()
-                                }
-                                .padding(.vertical, 10)
+                                SourceRow(name: source.displayName, url: source.url, iconURL: nil)
                             }
                         }
                         .onDelete { store.removeAppSources(at: $0) }
