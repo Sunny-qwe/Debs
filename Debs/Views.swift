@@ -111,7 +111,7 @@ struct SourcesView: View {
                 Button("取消", role: .cancel) { newURL = "" }
             }
             .sheet(isPresented: $showingMine) { MyRepoView() }
-            .onChange(of: search) { _, q in
+            .onChange(of: search) { q in
                 if !q.isEmpty && allPackages.isEmpty { Task { await loadAll() } }
             }
         }
@@ -590,7 +590,7 @@ struct PackDebView: View {
                     ForEach(PackScheme.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: scheme) { _, new in
+                .onChange(of: scheme) { new in
                     if new == .roothide { showingRoothideWarning = true }
                 }
                 Text(scheme.explanation).font(.caption).foregroundStyle(.secondary)
@@ -881,7 +881,7 @@ struct SettingsView: View {
             Form {
                 Section {
                     Toggle("以插件名称命名下载文件", isOn: $nameByPlugin)
-                        .onChange(of: nameByPlugin) { _, v in AppSettings.nameByPlugin = v }
+                        .onChange(of: nameByPlugin) { v in AppSettings.nameByPlugin = v }
                 } header: { Text("下载设置") } footer: {
                     Text("开启后，下载的 .deb 文件将自动重命名为“插件名-版本号.deb”，方便识别。关闭则保留原始文件名。")
                 }
@@ -892,7 +892,7 @@ struct SettingsView: View {
                         TextField("debs", text: $uploadDir)
                             .multilineTextAlignment(.trailing)
                             .autocapitalization(.none).disableAutocorrection(true)
-                            .onChange(of: uploadDir) { _, v in AppSettings.uploadDir = v }
+                            .onChange(of: uploadDir) { v in AppSettings.uploadDir = v }
                     }
                 } header: { Text("上传越狱源设置") } footer: {
                     Text("配置全局快捷上传越狱源时的目标文件夹。留空为根目录。")
