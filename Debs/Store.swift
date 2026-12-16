@@ -194,3 +194,122 @@ enum FileStore {
         return entries.sorted { $0.path < $1.path }
     }
 }
+
+// MARK: - 软件源 (AltStore-style source.json), separate from APT 越狱源
+
+struct AppSourceEntry: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var url: String
+    var name: String = ""
+    var displayName: String { name.isEmpty ? (URL(string: url)?.host ?? url) : name }
+}
+
+struct AltApp: Identifiable, Hashable {
+    var id: String { name + "|" + bundleIdentifier + "|" + version + "|" + downloadURL }
+    var name: String
+    var bundleIdentifier: String
+    var developerName: String
+    var subtitle: String
+    var descriptionText: String
+    var iconURL: String
+    var version: String
+    var downloadURL: String
+    var size: Int64
+}
+
+extension RepoStore {
+    // Stored separately from APT sources (different UserDefaults key).
+    var appSources: [AppSourceEntry] {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: "appSources.v1"),
+                  let decoded = try? JSONDecoder().decode([AppSourceEntry].self, from: data)
+            else { return [] }
+            return decoded
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue) {
+                UserDefaults.standard.set(data, forKey: "appSources.v1")
+            }
+            objectWillChange.send()
+        }
+    }
+
+    func addAppSource(_ raw: String) {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty else { return }
+        if !s.contains("://") { s = "https://" + s }
+        guard URL(string: s) != nil,
+              !appSources.contains(where: { $0.url == s }) else { return }
+        appSources.append(AppSourceEntry(url: s))
+    }
+
+    func removeAppSources(at offsets: IndexSet) {
+        var list = appSources
+        list.remove(atOffsets: offsets)
+        appSources = list
+    }
+
+    func setAppSourceName(_ name: String, for id: UUID) {
+        var list = appSources
+        if let i = list.firstIndex(where: { $0.id == id }) {
+            list[i].name = name
+            appSources = list
+        }
+    }
+}
+
+enum AltStoreClient {
+    /// Fetch and parse an AltStore/SideStore source.json.
+    /// Supports both the modern `versions` array and legacy flat fields.
+    static func fetch(url: URL) async throws -> (name: String, apps: [AltApp]) {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw DebError.io("软件源加载失败（HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)）")
+        }
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw DebError.io("软件源格式不正确")
+        }
+        let sourceName = root["name"] as? String ?? ""
+        var apps: [AltApp] = []
+        for raw in (root["apps"] as? [[String: Any]] ?? []) {
+            let versions = raw["versions"] as? [[String: Any]] ?? []
+            let latest = versions.first ?? [:]
+            let download = (latest["downloadURL"] as? String)
+                ?? (raw["downloadURL"] as? String) ?? ""
+            guard !download.isEmpty else { continue }
+            apps.append(AltApp(
+                name: raw["name"] as? String ?? "未知应用",
+                bundleIdentifier: raw["bundleIdentifier"] as? String ?? "",
+                developerName: raw["developerName"] as? String ?? "",
+                subtitle: raw["subtitle"] as? String ?? "",
+                descriptionText: raw["localizedDescription"] as? String ?? "",
+                iconURL: raw["iconURL"] as? String ?? "",
+                version: (latest["version"] as? String)
+                    ?? (raw["version"] as? String) ?? "",
+                downloadURL: download,
+                size: (latest["size"] as? NSNumber)?.int64Value
+                    ?? (raw["size"] as? NSNumber)?.int64Value ?? 0))
+        }
+        return (sourceName, apps)
+    }
+
+    static func downloadIPA(_ app: AltApp) async throws -> URL {
+        guard let url = URL(string: app.downloadURL) else {
+            throw DebError.io("下载地址无效")
+        }
+        let (temp, response) = try await URLSession.shared.download(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw DebError.io("下载失败（HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)）")
+        }
+        let dir = FileStore.downloadsDir
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let rawName = url.lastPathComponent
+        let name = rawName.lowercased().hasSuffix(".ipa") && !rawName.isEmpty
+            ? rawName
+            : "\(app.name.replacingOccurrences(of: "/", with: "-"))-\(app.version).ipa"
+        let dest = dir.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: temp, to: dest)
+        return dest
+    }
+}
