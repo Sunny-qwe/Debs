@@ -304,24 +304,9 @@ struct PackageListView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                Text(source.displayName)
-                    .font(.largeTitle.bold()).lineLimit(2)
-                Spacer()
-                Menu {
-                    sortButton(0, "按名称 (A-Z)")
-                    sortButton(1, "版本号（从小到大）")
-                    sortButton(2, "版本号（从大到小）")
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.blue)
-                        .frame(width: 26, height: 26)
-                        .fixedSize()
-                        .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
-                }
-            }
-            .padding(.horizontal, 16).padding(.top, 8)
+            Text(source.displayName)
+                .font(.largeTitle.bold()).lineLimit(2)
+                .padding(.horizontal, 16).padding(.top, 4)
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField("搜索插件", text: $search)
@@ -332,10 +317,10 @@ struct PackageListView: View {
                     }
                 }
             }
-            .padding(.horizontal, 10).frame(height: 38)
-            .background(RoundedRectangle(cornerRadius: 12)
-                .fill(Color(.systemGray6)))
-            .padding(.horizontal, 16).padding(.vertical, 10)
+            .padding(.horizontal, 10).frame(height: 36)
+            .background(RoundedRectangle(cornerRadius: 10)
+                .fill(Color(.systemGray5)))
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 4)
             Group {
                 if loading {
                     Spacer(); ProgressView("加载插件列表…")
@@ -360,6 +345,22 @@ struct PackageListView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    sortButton(0, "按名称 (A-Z)")
+                    sortButton(1, "版本号（从小到大）")
+                    sortButton(2, "版本号（从大到小）")
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.blue)
+                        .frame(width: 26, height: 26)
+                        .fixedSize()
+                        .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
+                }
+            }
+        }
         .task { await load() }
     }
 
@@ -990,7 +991,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.8").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.9").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
