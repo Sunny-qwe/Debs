@@ -257,37 +257,91 @@ struct PackageListView: View {
     @State private var loading = true
     @State private var errorText: String?
     @State private var search = ""
+    @State private var sortMode = 0  // 0 name, 1 version asc, 2 version desc
 
     var filtered: [APTPackage] {
-        guard !search.isEmpty else { return packages }
-        let q = search.lowercased()
-        return packages.filter {
-            $0.name.lowercased().contains(q) || $0.package.lowercased().contains(q)
-                || $0.descriptionText.lowercased().contains(q)
+        var list = packages
+        if !search.isEmpty {
+            let q = search.lowercased()
+            list = list.filter {
+                $0.name.lowercased().contains(q) || $0.package.lowercased().contains(q)
+                    || $0.descriptionText.lowercased().contains(q)
+            }
         }
+        switch sortMode {
+        case 1: list.sort { $0.version.localizedStandardCompare($1.version) == .orderedAscending }
+        case 2: list.sort { $0.version.localizedStandardCompare($1.version) == .orderedDescending }
+        default: list.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+        return list
     }
 
     var body: some View {
-        Group {
-            if loading {
-                ProgressView("加载插件列表…")
-            } else if let errorText {
-                VStack(spacing: 12) {
-                    Text(errorText).foregroundStyle(.secondary)
-                    Button("重试") { Task { await load() } }
-                }.padding()
-            } else {
-                List(filtered) { pkg in
-                    NavigationLink {
-                        PackageDetailView(package: pkg, base: source.baseURL!)
-                    } label: { PackageRow(pkg: pkg) }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                Text(source.displayName)
+                    .font(.largeTitle.bold()).lineLimit(2)
+                Spacer()
+                Menu {
+                    sortButton(0, "按名称 (A-Z)")
+                    sortButton(1, "版本号（从小到大）")
+                    sortButton(2, "版本号（从大到小）")
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.blue)
+                        .frame(width: 26, height: 26)
+                        .fixedSize()
+                        .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
                 }
-                .searchable(text: $search, prompt: "搜索插件")
+            }
+            .padding(.horizontal, 16).padding(.top, 8)
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("搜索插件", text: $search)
+                    .autocorrectionDisabled()
+                if !search.isEmpty {
+                    Button { search = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(.horizontal, 10).frame(height: 38)
+            .background(RoundedRectangle(cornerRadius: 12)
+                .fill(Color(.systemGray6)))
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            Group {
+                if loading {
+                    Spacer(); ProgressView("加载插件列表…")
+                        .frame(maxWidth: .infinity); Spacer()
+                } else if let errorText {
+                    Spacer()
+                    VStack(spacing: 12) {
+                        Text(errorText).foregroundStyle(.secondary)
+                        Button("重试") { Task { await load() } }
+                    }.padding()
+                    Spacer()
+                } else {
+                    List(filtered) { pkg in
+                        NavigationLink {
+                            PackageDetailView(package: pkg, base: source.baseURL!)
+                        } label: { PackageRow(pkg: pkg) }
+                    }
+                    .listStyle(.insetGrouped)
+                }
             }
         }
-        .navigationTitle(source.displayName)
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
+    }
+
+    @ViewBuilder func sortButton(_ mode: Int, _ title: String) -> some View {
+        Button { sortMode = mode } label: {
+            if sortMode == mode { Label(title, systemImage: "checkmark") }
+            else { Text(title) }
+        }
     }
 
     func load() async {
@@ -905,7 +959,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.2").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.3").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
