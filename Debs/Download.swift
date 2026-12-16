@@ -145,7 +145,7 @@ struct DownloadProgressView: View {
                         Image(systemName: "shippingbox.fill").foregroundStyle(.white)
                     }
                 }
-                .frame(width: 56, height: 56)
+                .frame(width: 48, height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(downloader.meta.name).font(.headline).lineLimit(1)
