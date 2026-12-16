@@ -872,6 +872,11 @@ struct FilesView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: {
                         Image(systemName: "gearshape.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.blue)
+                            .frame(width: 26, height: 26)
+                            .fixedSize()
+                            .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -985,7 +990,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.4").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.5").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
