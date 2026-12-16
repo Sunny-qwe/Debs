@@ -96,11 +96,11 @@ enum APTClient {
         throw lastError
     }
 
-    static func download(_ package: APTPackage, base: URL) async throws -> URL {
+    @MainActor static func download(_ package: APTPackage, base: URL, downloader: FileDownloader) async throws -> URL {
         guard let url = URL(string: package.filename, relativeTo: base) else {
             throw DebError.io("下载地址无效")
         }
-        let (temp, response) = try await URLSession.shared.download(from: url)
+        let (temp, response) = try await downloader.download(from: url, expectedSize: package.size)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw DebError.io("下载失败（HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)）")
         }
@@ -293,11 +293,11 @@ enum AltStoreClient {
         return (sourceName, apps)
     }
 
-    static func downloadIPA(_ app: AltApp) async throws -> URL {
+    @MainActor static func downloadIPA(_ app: AltApp, downloader: FileDownloader) async throws -> URL {
         guard let url = URL(string: app.downloadURL) else {
             throw DebError.io("下载地址无效")
         }
-        let (temp, response) = try await URLSession.shared.download(from: url)
+        let (temp, response) = try await downloader.download(from: url, expectedSize: app.size)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw DebError.io("下载失败（HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)）")
         }
