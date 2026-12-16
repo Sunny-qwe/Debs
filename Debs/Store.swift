@@ -25,11 +25,7 @@ final class RepoStore: ObservableObject {
            let decoded = try? JSONDecoder().decode([RepoSource].self, from: data) {
             sources = decoded
         } else {
-            sources = [
-                RepoSource(url: "https://repo.chariz.com/"),
-                RepoSource(url: "https://havoc.app/"),
-                RepoSource(url: "https://apt.bingner.com/"),
-            ]
+            sources = []
         }
     }
 
@@ -46,6 +42,16 @@ final class RepoStore: ObservableObject {
 
     func remove(at offsets: IndexSet) {
         sources.remove(atOffsets: offsets)
+        save()
+    }
+
+    func move(from: IndexSet, to: Int) {
+        sources.move(fromOffsets: from, toOffset: to)
+        save()
+    }
+
+    func remove(ids: Set<UUID>) {
+        sources.removeAll { ids.contains($0.id) }
         save()
     }
 
@@ -100,8 +106,15 @@ enum APTClient {
         }
         let dir = FileStore.downloadsDir
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let name = (package.filename as NSString).lastPathComponent
-        let dest = dir.appendingPathComponent(name.isEmpty ? "\(package.package).deb" : name)
+        let rawName = (package.filename as NSString).lastPathComponent
+        let name: String
+        if AppSettings.nameByPlugin {
+            let safe = package.name.replacingOccurrences(of: "/", with: "-")
+            name = "\(safe)-\(package.version).deb"
+        } else {
+            name = rawName.isEmpty ? "\(package.package).deb" : rawName
+        }
+        let dest = dir.appendingPathComponent(name)
         try? FileManager.default.removeItem(at: dest)
         try FileManager.default.moveItem(at: temp, to: dest)
         return dest
