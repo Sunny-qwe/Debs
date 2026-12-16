@@ -11,11 +11,11 @@ struct EllipsisMenu<Content: View>: View {
     var body: some View {
         Menu { content } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.blue)
-                .frame(width: 36, height: 36)
+                .frame(width: 26, height: 26)
                 .fixedSize()
-                .overlay(Circle().stroke(Color.blue, lineWidth: 1.8))
+                .overlay(Circle().stroke(Color.blue, lineWidth: 1.4))
         }
     }
 }
@@ -911,5 +911,242 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - 软件源 (AltStore source.json), separate from 越狱源
+
+struct AppSourcesView: View {
+    @EnvironmentObject var store: RepoStore
+    @State private var search = ""
+    @State private var showingAddChoice = false
+    @State private var showingManual = false
+    @State private var newURL = ""
+    @State private var editMode: EditMode = .inactive
+    @State private var allApps: [(AppSourceEntry, AltApp)] = []
+    @State private var searchingAll = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if !search.isEmpty {
+                    searchResults
+                } else if store.appSources.isEmpty {
+                    EmptyState(icon: "square.grid.2x2",
+                               message: "请点击右上角的菜单添加软件源。")
+                } else {
+                    List {
+                        ForEach(store.appSources) { source in
+                            NavigationLink {
+                                AppListView(source: source)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(source.displayName).font(.headline)
+                                    Text(source.url).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .onDelete { store.removeAppSources(at: $0) }
+                    }
+                    .environment(\.editMode, $editMode)
+                }
+            }
+            .navigationTitle("软件源")
+            .searchable(text: $search, prompt: "搜索所有软件源中的应用")
+            .toolbar {
+                EllipsisMenu {
+                    Button { showingAddChoice = true } label: {
+                        Label("添加软件源", systemImage: "plus.circle")
+                    }
+                    Button {
+                        editMode = editMode == .active ? .inactive : .active
+                    } label: { Label("编辑源列表", systemImage: "pencil.and.list.clipboard") }
+                    ShareLink(item: store.appSources.map(\.url).joined(separator: "\n")) {
+                        Label("分享全部源", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+            .confirmationDialog("添加软件源", isPresented: $showingAddChoice,
+                                titleVisibility: .visible) {
+                Button("手动输入") { showingManual = true }
+                Button("从剪贴板粘贴") {
+                    if let text = UIPasteboard.general.string { store.addAppSource(text) }
+                }
+                Button("取消", role: .cancel) {}
+            } message: { Text("选择一种添加方式。") }
+            .alert("添加软件源", isPresented: $showingManual) {
+                TextField("https://example.com/source.json", text: $newURL)
+                    .autocapitalization(.none).disableAutocorrection(true)
+                Button("添加") { store.addAppSource(newURL); newURL = "" }
+                Button("取消", role: .cancel) { newURL = "" }
+            }
+            .onChange(of: search) { q in
+                if !q.isEmpty && allApps.isEmpty { Task { await loadAll() } }
+            }
+        }
+    }
+
+    @ViewBuilder var searchResults: some View {
+        let q = search.lowercased()
+        let hits = allApps.filter {
+            $0.1.name.lowercased().contains(q)
+                || $0.1.bundleIdentifier.lowercased().contains(q)
+                || $0.1.descriptionText.lowercased().contains(q)
+        }
+        if searchingAll {
+            ProgressView("正在搜索所有软件源…").frame(maxHeight: .infinity)
+        } else if hits.isEmpty {
+            EmptyState(icon: "magnifyingglass", message: "没有找到匹配的应用。")
+        } else {
+            List(hits, id: \.1.id) { _, app in
+                NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+            }
+        }
+    }
+
+    func loadAll() async {
+        searchingAll = true
+        var result: [(AppSourceEntry, AltApp)] = []
+        for source in store.appSources {
+            guard let url = URL(string: source.url) else { continue }
+            if let fetched = try? await AltStoreClient.fetch(url: url) {
+                result += fetched.apps.map { (source, $0) }
+            }
+        }
+        allApps = result
+        searchingAll = false
+    }
+}
+
+struct AppRow: View {
+    let app: AltApp
+    var body: some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: URL(string: app.iconURL)) { image in
+                image.resizable().scaledToFill()
+            } placeholder: {
+                Image(systemName: "app.fill").foregroundStyle(.secondary)
+            }
+            .frame(width: 44, height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(app.name).font(.headline).lineLimit(1)
+                Text(app.subtitle.isEmpty ? app.developerName : app.subtitle)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(app.version).font(.caption).foregroundStyle(.blue)
+            }
+        }
+    }
+}
+
+struct AppListView: View {
+    @EnvironmentObject var store: RepoStore
+    let source: AppSourceEntry
+    @State private var apps: [AltApp] = []
+    @State private var loading = true
+    @State private var errorText = ""
+    @State private var search = ""
+
+    var body: some View {
+        Group {
+            if loading {
+                ProgressView("正在加载…").frame(maxHeight: .infinity)
+            } else if !errorText.isEmpty {
+                EmptyState(icon: "exclamationmark.triangle", message: errorText)
+            } else {
+                List(filtered) { app in
+                    NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+                }
+            }
+        }
+        .navigationTitle(source.displayName)
+        .searchable(text: $search, prompt: "搜索应用")
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    var filtered: [AltApp] {
+        guard !search.isEmpty else { return apps }
+        let q = search.lowercased()
+        return apps.filter {
+            $0.name.lowercased().contains(q)
+                || $0.bundleIdentifier.lowercased().contains(q)
+                || $0.descriptionText.lowercased().contains(q)
+        }
+    }
+
+    func load() async {
+        loading = true
+        errorText = ""
+        guard let url = URL(string: source.url) else {
+            errorText = "源地址无效"; loading = false; return
+        }
+        do {
+            let fetched = try await AltStoreClient.fetch(url: url)
+            apps = fetched.apps
+            if !fetched.name.isEmpty { store.setAppSourceName(fetched.name, for: source.id) }
+        } catch {
+            errorText = error.localizedDescription
+        }
+        loading = false
+    }
+}
+
+struct AppDetailView: View {
+    let app: AltApp
+    @State private var downloading = false
+    @State private var status = ""
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 14) {
+                    AsyncImage(url: URL(string: app.iconURL)) { image in
+                        image.resizable().scaledToFill()
+                    } placeholder: {
+                        Image(systemName: "app.fill").foregroundStyle(.secondary)
+                    }
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(app.name).font(.title3.bold())
+                        Text(app.developerName).font(.subheadline).foregroundStyle(.secondary)
+                        Text("版本 \(app.version)").font(.caption).foregroundStyle(.blue)
+                    }
+                }
+            }
+            if !app.descriptionText.isEmpty {
+                Section("介绍") { Text(app.descriptionText).font(.subheadline) }
+            }
+            Section {
+                Button {
+                    Task { await download() }
+                } label: {
+                    if downloading {
+                        HStack { ProgressView(); Text("正在下载…") }
+                    } else {
+                        Label("下载 IPA 到管理文件", systemImage: "arrow.down.circle")
+                    }
+                }
+                .disabled(downloading)
+                if !status.isEmpty {
+                    Text(status).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle(app.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    func download() async {
+        downloading = true
+        status = ""
+        do {
+            let dest = try await AltStoreClient.downloadIPA(app)
+            status = "已下载：管理文件/\(dest.lastPathComponent)"
+        } catch {
+            status = error.localizedDescription
+        }
+        downloading = false
     }
 }
