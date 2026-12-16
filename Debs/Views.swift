@@ -67,15 +67,32 @@ struct SourcesView: View {
                             NavigationLink {
                                 PackageListView(source: source)
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(source.displayName).font(.headline)
-                                    Text(source.url).font(.caption).foregroundStyle(.secondary)
+                                HStack(spacing: 14) {
+                                    AsyncImage(url: source.baseURL?.appendingPathComponent("CydiaIcon.png")) { image in
+                                        image.resizable().scaledToFill()
+                                    } placeholder: {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 12).fill(Color.blue.gradient)
+                                            Image(systemName: "shippingbox.fill")
+                                                .font(.title2).foregroundStyle(.white)
+                                        }
+                                    }
+                                    .frame(width: 52, height: 52)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(source.displayName).font(.headline).lineLimit(1)
+                                        Text(source.url).font(.caption)
+                                            .foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                    Spacer()
                                 }
+                                .padding(.vertical, 10)
                             }
                         }
                         .onDelete { store.remove(at: $0) }
                         .onMove { store.move(from: $0, to: $1) }
                     }
+                    .listStyle(.insetGrouped)
                     .environment(\.editMode, $editMode)
                 }
             }
@@ -959,7 +976,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.3").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.4").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
@@ -999,10 +1016,26 @@ struct AppSourcesView: View {
                             NavigationLink {
                                 AppListView(source: source)
                             } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(source.displayName).font(.headline)
-                                    Text(source.url).font(.caption).foregroundStyle(.secondary)
+                                HStack(spacing: 14) {
+                                    AsyncImage(url: source.baseURL?.appendingPathComponent("CydiaIcon.png")) { image in
+                                        image.resizable().scaledToFill()
+                                    } placeholder: {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 12).fill(Color.blue.gradient)
+                                            Image(systemName: "shippingbox.fill")
+                                                .font(.title2).foregroundStyle(.white)
+                                        }
+                                    }
+                                    .frame(width: 52, height: 52)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(source.displayName).font(.headline).lineLimit(1)
+                                        Text(source.url).font(.caption)
+                                            .foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                    Spacer()
                                 }
+                                .padding(.vertical, 10)
                             }
                         }
                         .onDelete { store.removeAppSources(at: $0) }
