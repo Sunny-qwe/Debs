@@ -26,7 +26,7 @@ enum APTParser {
     }
 
     /// Parse deb822 stanzas, de-duplicating exact repeats
-    /// (same Package+Version+Architecture+Filename).
+    /// (same Package+Version, e.g. arm/arm64 variants).
     static func parsePackages(_ data: Data) -> [APTPackage] {
         parsePackages(decode(data))
     }
@@ -42,7 +42,7 @@ enum APTParser {
                 fields = [:]; lastKey = nil; return
             }
             let p = APTPackage(fields: fields)
-            if seen.insert(p.id).inserted { result.append(p) }
+            if seen.insert("\(p.package)|\(p.version)").inserted { result.append(p) }
             fields = [:]; lastKey = nil
         }
 
