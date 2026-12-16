@@ -120,7 +120,7 @@ enum ArchiveCompression {
                     let flags = Int32(stream.src_size == 0 ? COMPRESSION_STREAM_FINALIZE.rawValue : 0)
                     status = compression_stream_process(&stream, flags)
                     let produced = chunk - stream.dst_size
-                    if produced > 0 { output.append(contentsOf: buffer[..<produced]) }
+                    if produced > 0 { output.append(contentsOf: UnsafeBufferPointer(start: buf.baseAddress, count: produced)) }
                 } while status == COMPRESSION_STATUS_OK
             }
         }
