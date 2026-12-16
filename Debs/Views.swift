@@ -990,7 +990,7 @@ struct SettingsView: View {
                 }
                 Section("关于") {
                     HStack { Text("作者"); Spacer(); Text("樹小沢").foregroundStyle(.secondary) }
-                    HStack { Text("版本号"); Spacer(); Text("1.1.6").foregroundStyle(.secondary) }
+                    HStack { Text("版本号"); Spacer(); Text("1.1.7").foregroundStyle(.secondary) }
                 }
             }
             .navigationTitle("设置")
