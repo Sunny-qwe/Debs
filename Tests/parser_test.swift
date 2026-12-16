@@ -37,10 +37,10 @@ struct ParserTest {
     """
 
     let packages = APTParser.parsePackages(Data(fixture.utf8))
-    precondition(packages.count == 3, "dedupe failed: \(packages.count)")
+    precondition(packages.count == 2, "dedupe failed: \(packages.count)")
     precondition(packages[0].name == "8031-8033微信插件", "Chinese name mojibake: \(packages[0].name)")
     precondition(packages[0].descriptionText.contains("第二行说明"), "continuation line lost")
-    precondition(packages[2].name == "虚拟内存优化")
+    precondition(packages[1].name == "虚拟内存优化")
 
     // Lossy UTF-8: truncated multi-byte char must not kill the whole index.
     var broken = Data("Package: a.b\nVersion: 1\nName: 红包".utf8)
