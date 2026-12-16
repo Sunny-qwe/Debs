@@ -94,7 +94,11 @@ enum ArchiveCompression {
 
     private static func stream(_ data: Data, operation: compression_stream_operation,
                                algorithm: compression_algorithm) throws -> Data {
-        var stream = compression_stream()
+        var stream = compression_stream(dst_ptr: UnsafeMutablePointer<UInt8>(bitPattern: 1)!,
+                                        dst_size: 0,
+                                        src_ptr: UnsafePointer<UInt8>(bitPattern: 1)!,
+                                        src_size: 0,
+                                        state: nil)
         let initStatus = compression_stream_init(&stream, operation, algorithm)
         guard initStatus != COMPRESSION_STATUS_ERROR else {
             throw DecompressError.corrupt("compression init")
@@ -109,14 +113,16 @@ enum ArchiveCompression {
             stream.src_ptr = base ?? UnsafePointer<UInt8>(bitPattern: 1)!
             stream.src_size = data.count
             var buffer = [UInt8](repeating: 0, count: chunk)
-            repeat {
-                stream.dst_ptr = &buffer
-                stream.dst_size = chunk
-                let flags = Int32(stream.src_size == 0 ? COMPRESSION_STREAM_FINALIZE.rawValue : 0)
-                status = compression_stream_process(&stream, flags)
-                let produced = chunk - stream.dst_size
-                if produced > 0 { output.append(contentsOf: buffer[..<produced]) }
-            } while status == COMPRESSION_STATUS_OK
+            buffer.withUnsafeMutableBufferPointer { buf in
+                repeat {
+                    stream.dst_ptr = buf.baseAddress!
+                    stream.dst_size = chunk
+                    let flags = Int32(stream.src_size == 0 ? COMPRESSION_STREAM_FINALIZE.rawValue : 0)
+                    status = compression_stream_process(&stream, flags)
+                    let produced = chunk - stream.dst_size
+                    if produced > 0 { output.append(contentsOf: buffer[..<produced]) }
+                } while status == COMPRESSION_STATUS_OK
+            }
         }
         guard status == COMPRESSION_STATUS_END else {
             throw DecompressError.corrupt("compression stream")
